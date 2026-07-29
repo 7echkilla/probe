@@ -18,7 +18,7 @@ class Network(Module):
 
         data.update(self._get_io_counters())
         data.update(self._get_interfaces())
-	data.update(self._get_connections())
+        data.update(self._get_connections())
 
         return data
 
