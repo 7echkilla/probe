@@ -18,4 +18,3 @@ include = ["probe*"]
 
 [project.scripts]
 probe = "probe.cli:app"
-probe-monitor = "probe.tui:_cli_entry"
