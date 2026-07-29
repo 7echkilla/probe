@@ -18,6 +18,7 @@ class Network(Module):
 
         data.update(self._get_io_counters())
         data.update(self._get_interfaces())
+	data.update(self._get_connections())
 
         return data
 
@@ -43,3 +44,30 @@ class Network(Module):
         Get list of network interface names
         """
         return {"interfaces": list(psutil.net_if_addrs().keys())}
+
+    def _get_connections(self):
+        """
+        Listening ports and established connection count. Falls back to an
+        empty/unknown result if the process lacks permission to see other
+        users' sockets, rather than raising.
+        """
+        try:
+            connections = psutil.net_connections(kind="inet")
+        except (psutil.AccessDenied, PermissionError):
+            return {"listening_ports": [], "established_connections": None}
+
+        listening_ports = sorted({
+            connection.laddr.port
+            for connection in connections
+            if connection.status == psutil.CONN_LISTEN and connection.laddr
+        })
+
+        established_connections = sum(
+            1 for connection in connections if connection.status == psutil.CONN_ESTABLISHED
+        )
+
+        return {
+            "listening_ports": listening_ports,
+            "established_connections": established_connections,
+        }
+
